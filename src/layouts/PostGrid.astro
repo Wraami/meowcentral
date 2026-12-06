@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import FormattedDate from './../components/FormattedDate.astro'
+
+interface GridItem {
+	id: string;
+	data: {
+		title: string;
+		pubDate: Date;
+		heroImage?: ImageMetadata;
+	};
+}
+
+interface Props {
+	items: GridItem[];
+	basePath: string;
+}
+
+const { items, basePath } = Astro.props;
+---
+
+<section>
+	<ul>
+		{
+			items.map((item) => (
+				<li>
+					<a href={`${basePath}/${item.id}/`}>
+						{item.data.heroImage && (
+							<Image width={720} height={360} src={item.data.heroImage} alt="" />
+						)}
+						<h3 class="title">{item.data.title}</h3>
+						<p class="date">
+							<FormattedDate date={item.data.pubDate} />
+						</p>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	ul {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 2rem;
+		list-style-type: none;
+		margin: 0;
+		padding: 0;
+	}
+	ul li {
+		width: 100%;
+		min-width: 0;
+	}
+	ul li * {
+		text-decoration: none;
+		transition: 0.2s ease;
+	}
+	ul li:first-child {
+		grid-column: 1 / -1;
+		margin-bottom: 1rem;
+		margin-top: 1.5em;
+		text-align: center;
+	}
+	ul li:first-child img {
+		width: 100%;
+	}
+	ul li:first-child .title {
+		font-size: 2.369rem;
+	}
+	ul li img {
+		display: block;
+		width: 100%;
+		height: auto;
+		margin-bottom: 0.5rem;
+		border-radius: 0;
+		border: 4px solid #ffffff;
+		outline: 1px solid #5aa9c9;
+		box-sizing: border-box;
+	}
+	ul li a {
+		display: block;
+	}
+
+	.title {
+		margin: 0;
+		color: var(--site-primary-text-color);
+		line-height: 1;
+	}
+	.date {
+		margin: 0;
+		color: var(--site-secondary-text-color);
+	}
+	ul li a:hover .title,
+	ul li a:hover .date {
+		color: var(--site-accent-dark);
+	}
+	ul a:hover img {
+		box-shadow:
+			0 1px 0 rgba(255, 255, 255, 0.6) inset,
+			0 6px 16px rgba(0, 0, 0, 0.35);
+	}
+	@media (max-width: 720px) {
+		ul {
+			grid-template-columns: 1fr;
+			gap: 1.25em;
+		}
+		ul li {
+			text-align: center;
+		}
+		ul li:first-child {
+			margin-bottom: 0;
+		}
+		ul li:first-child .title {
+			font-size: 1.563em;
+		}
+	}
+</style>
