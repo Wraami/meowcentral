@@ -1,18 +1,22 @@
 ---
+import { getCollection } from 'astro:content';
 import AboutHeroImage from '../assets/images/len-kagamine-02.jpg';
 import Layout from '../layouts/BlogPost.astro';
+import PostGrid from '../layouts/PostGrid.astro';
+
+const projects = (await getCollection('projects')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
 ---
 
 <Layout
 	title="Projects"
 	description="Things I've done in free time"
-	pubDate={new Date('August 08 2021')}
+	pubDate={new Date('Dec 06 2026')}
 	heroImage={AboutHeroImage}
 >
-
-<p>
-
-</p>
+	<PostGrid items={projects} />
+</Layout>
 
 
 </Layout>

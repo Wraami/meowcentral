@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import FormattedDate from './../components/FormattedDate.astro'
+import FormattedDate from './../components/FormattedDate.astro';
 
 interface GridItem {
 	id: string;
@@ -9,33 +9,58 @@ interface GridItem {
 		title: string;
 		pubDate: Date;
 		heroImage?: ImageMetadata;
+		externalUrl?: string;
 	};
 }
 
 interface Props {
 	items: GridItem[];
-	basePath: string;
+	basePath?: string;
 }
 
 const { items, basePath } = Astro.props;
+
+const getHref = (item: GridItem) => {
+	if (item.data.externalUrl)
+	{
+		return item.data.externalUrl;
+	} 
+
+	//safeguard redirecting to base page.
+	return basePath ? `${basePath}/${item.id}/` : '#';
+};
 ---
 
 <section>
 	<ul>
 		{
-			items.map((item) => (
-				<li>
-					<a href={`${basePath}/${item.id}/`}>
-						{item.data.heroImage && (
-							<Image width={720} height={360} src={item.data.heroImage} alt="" />
-						)}
-						<h3 class="title">{item.data.title}</h3>
-						<p class="date">
-							<FormattedDate date={item.data.pubDate} />
-						</p>
-					</a>
-				</li>
-			))
+			items.map((item) => {
+				const href = getHref(item);
+				const isExternal = Boolean(item.data.externalUrl);
+
+				return (
+					<li>
+						<a
+							href={href}
+							target={isExternal ? '_blank' : undefined}
+							rel={isExternal ? 'noopener noreferrer' : undefined}
+						>
+							{item.data.heroImage && (
+								<Image
+									width={720}
+									height={360}
+									src={item.data.heroImage}
+									alt={item.data.title}
+								/>
+							)}
+							<h3 class="title">{item.data.title}</h3>
+							<p class="date">
+								<FormattedDate date={item.data.pubDate} />
+							</p>
+						</a>
+					</li>
+				);
+			})
 		}
 	</ul>
 </section>
